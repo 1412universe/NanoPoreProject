@@ -1,0 +1,2 @@
+cluster_id,mean_auc,std_auc,n_cluster,n_background
+3,0.9995804195804195,0.0008391608391608241,108,324
