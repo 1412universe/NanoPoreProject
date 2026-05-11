@@ -1,0 +1,6 @@
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
