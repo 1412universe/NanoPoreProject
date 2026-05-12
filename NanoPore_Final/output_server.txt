@@ -1,0 +1,847 @@
+fenglongli@FenglongdeMacBook-Air NanoPore_Final % python3 stacking_v3.py
+
+============================================================
+Running with SEED=247
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9978
+Balanced accuracy (macro recall): 0.9965
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   3  897    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9974    0.9991    0.9982      1140
+       N_gan     0.9967    0.9967    0.9967       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9833    0.9888       180
+
+    accuracy                         0.9978      3180
+   macro avg     0.9981    0.9965    0.9973      3180
+weighted avg     0.9978    0.9978    0.9978      3180
+
+  Softmax: OSCR=0.9682 FPR@95=0.6240 AUROC=0.6238
+  Energy: OSCR=0.9613 FPR@95=0.6855 AUROC=0.5763
+  ODIN: OSCR=0.9616 FPR@95=0.6302 AUROC=0.6188
+  Mahalanobis: OSCR=0.9992 FPR@95=0.5129 AUROC=0.7636
+  OpenMax: OSCR=0.9551 FPR@95=0.6308 AUROC=0.7309
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0350 ms
+
+============================================================
+Running with SEED=133
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9975
+Balanced accuracy (macro recall): 0.9963
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   4  896    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9965    0.9991    0.9978      1140
+       N_gan     0.9967    0.9956    0.9961       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9833    0.9888       180
+
+    accuracy                         0.9975      3180
+   macro avg     0.9979    0.9963    0.9971      3180
+weighted avg     0.9975    0.9975    0.9975      3180
+
+  Softmax: OSCR=0.9654 FPR@95=0.7464 AUROC=0.6241
+  Energy: OSCR=0.9612 FPR@95=0.7550 AUROC=0.6466
+  ODIN: OSCR=0.9615 FPR@95=0.7490 AUROC=0.6086
+  Mahalanobis: OSCR=0.9988 FPR@95=0.5346 AUROC=0.7539
+  OpenMax: OSCR=0.9919 FPR@95=0.6778 AUROC=0.7015
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0350 ms
+
+============================================================
+Running with SEED=598
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9975
+Balanced accuracy (macro recall): 0.9979
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   5  895    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    1    0    0    0  179]]
+              precision    recall  f1-score   support
+
+       blank     0.9956    0.9982    0.9969      1140
+       N_gan     0.9989    0.9944    0.9967       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9890    0.9944    0.9917       180
+
+    accuracy                         0.9975      3180
+   macro avg     0.9972    0.9979    0.9975      3180
+weighted avg     0.9975    0.9975    0.9975      3180
+
+  Softmax: OSCR=0.9584 FPR@95=0.7271 AUROC=0.5525
+  Energy: OSCR=0.9615 FPR@95=0.7490 AUROC=0.6088
+  ODIN: OSCR=0.9542 FPR@95=0.7487 AUROC=0.5436
+  Mahalanobis: OSCR=0.9992 FPR@95=0.5557 AUROC=0.7535
+  OpenMax: OSCR=0.9324 FPR@95=0.7636 AUROC=0.5891
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0355 ms
+
+============================================================
+Running with SEED=135
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9969
+Balanced accuracy (macro recall): 0.9948
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   4  896    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    1    0    0  119    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9965    0.9982    0.9974      1140
+       N_gan     0.9956    0.9956    0.9956       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    0.9917    0.9958       120
+        JGTD     0.9888    0.9833    0.9861       180
+
+    accuracy                         0.9969      3180
+   macro avg     0.9968    0.9948    0.9958      3180
+weighted avg     0.9969    0.9969    0.9969      3180
+
+  Softmax: OSCR=0.9691 FPR@95=0.6466 AUROC=0.7132
+  Energy: OSCR=0.9620 FPR@95=0.7116 AUROC=0.6086
+  ODIN: OSCR=0.9592 FPR@95=0.6605 AUROC=0.6998
+  Mahalanobis: OSCR=0.9987 FPR@95=0.5230 AUROC=0.7313
+  OpenMax: OSCR=0.9629 FPR@95=0.6783 AUROC=0.7044
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0354 ms
+
+============================================================
+Running with SEED=238
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+^CTraceback (most recent call last):
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 1135, in <module>
+    main()
+    ~~~~^^
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 997, in main
+    res = run_seed(seed, out_seed)
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 868, in run_seed
+    ablation = run_ablation(X_train, y_train, X_val, y_val, X_test_known, y_test_known, X_test_unknown,
+                            n_known, rec_sub, seed, OUT_DIR_SEED)
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 777, in run_ablation
+    model_teach = train_model(model_teach, DataLoader(tr_ds, 128, True), DataLoader(va_ds, 128, False), epochs=300,
+                              lr=1e-3)
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 315, in train_model
+    for bx, by in tr_ld:
+                  ^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/data/dataloader.py", line 733, in __next__
+    data = self._next_data()
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/data/dataloader.py", line 789, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/data/_utils/fetch.py", line 52, in fetch
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+            ~~~~~~~~~~~~^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/data/dataset.py", line 207, in __getitem__
+    return tuple(tensor[index] for tensor in self.tensors)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/data/dataset.py", line 207, in <genexpr>
+    return tuple(tensor[index] for tensor in self.tensors)
+                 ~~~~~~^^^^^^^
+KeyboardInterrupt
+
+fenglongli@FenglongdeMacBook-Air NanoPore_Final % python3 stacking_v3.py
+Traceback (most recent call last):
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 70, in <module>
+    os.makedirs(OUT_DIR, exist_ok=True)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 217, in makedirs
+  File "<frozen os>", line 217, in makedirs
+  File "<frozen os>", line 227, in makedirs
+OSError: [Errno 30] Read-only file system: '/root'
+fenglongli@FenglongdeMacBook-Air NanoPore_Final % python3 stacking_v3.py
+
+============================================================
+Running with SEED=247
+============================================================
+Traceback (most recent call last):
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 1135, in <module>
+    main()
+    ~~~~^^
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 997, in main
+    res = run_seed(seed, out_seed)
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 852, in run_seed
+    class_names, label_map) = load_data()
+                              ~~~~~~~~~^^
+  File "/Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final/stacking_v3.py", line 186, in load_data
+    with open(os.path.join(DATA_DIR, 'processed_valleys_data_all_train.json')) as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'NanoPore_Final/processed_valleys_data_all_train.json'
+fenglongli@FenglongdeMacBook-Air NanoPore_Final % python3 stacking_v3.py
+
+============================================================
+Running with SEED=247
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9978
+Balanced accuracy (macro recall): 0.9965
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   3  897    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9974    0.9991    0.9982      1140
+       N_gan     0.9967    0.9967    0.9967       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9833    0.9888       180
+
+    accuracy                         0.9978      3180
+   macro avg     0.9981    0.9965    0.9973      3180
+weighted avg     0.9978    0.9978    0.9978      3180
+
+  Softmax: OSCR=0.9682 FPR@95=0.6240 AUROC=0.6238
+  Energy: OSCR=0.9613 FPR@95=0.6855 AUROC=0.5763
+  ODIN: OSCR=0.9616 FPR@95=0.6302 AUROC=0.6188
+  Mahalanobis: OSCR=0.9992 FPR@95=0.5129 AUROC=0.7636
+  OpenMax: OSCR=0.9551 FPR@95=0.6308 AUROC=0.7309
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0819 ms
+
+============================================================
+Running with SEED=133
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9975
+Balanced accuracy (macro recall): 0.9963
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   4  896    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9965    0.9991    0.9978      1140
+       N_gan     0.9967    0.9956    0.9961       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9833    0.9888       180
+
+    accuracy                         0.9975      3180
+   macro avg     0.9979    0.9963    0.9971      3180
+weighted avg     0.9975    0.9975    0.9975      3180
+
+  Softmax: OSCR=0.9654 FPR@95=0.7464 AUROC=0.6241
+  Energy: OSCR=0.9612 FPR@95=0.7550 AUROC=0.6466
+  ODIN: OSCR=0.9615 FPR@95=0.7490 AUROC=0.6086
+  Mahalanobis: OSCR=0.9988 FPR@95=0.5346 AUROC=0.7539
+  OpenMax: OSCR=0.9919 FPR@95=0.6778 AUROC=0.7015
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0834 ms
+
+============================================================
+Running with SEED=598
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9975
+Balanced accuracy (macro recall): 0.9979
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   5  895    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    1    0    0    0  179]]
+              precision    recall  f1-score   support
+
+       blank     0.9956    0.9982    0.9969      1140
+       N_gan     0.9989    0.9944    0.9967       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9890    0.9944    0.9917       180
+
+    accuracy                         0.9975      3180
+   macro avg     0.9972    0.9979    0.9975      3180
+weighted avg     0.9975    0.9975    0.9975      3180
+
+  Softmax: OSCR=0.9584 FPR@95=0.7271 AUROC=0.5525
+  Energy: OSCR=0.9615 FPR@95=0.7490 AUROC=0.6088
+  ODIN: OSCR=0.9542 FPR@95=0.7487 AUROC=0.5436
+  Mahalanobis: OSCR=0.9992 FPR@95=0.5557 AUROC=0.7535
+  OpenMax: OSCR=0.9324 FPR@95=0.7636 AUROC=0.5891
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0372 ms
+
+============================================================
+Running with SEED=135
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9969
+Balanced accuracy (macro recall): 0.9948
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   4  896    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    1    0    0  119    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9965    0.9982    0.9974      1140
+       N_gan     0.9956    0.9956    0.9956       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    0.9917    0.9958       120
+        JGTD     0.9888    0.9833    0.9861       180
+
+    accuracy                         0.9969      3180
+   macro avg     0.9968    0.9948    0.9958      3180
+weighted avg     0.9969    0.9969    0.9969      3180
+
+  Softmax: OSCR=0.9691 FPR@95=0.6466 AUROC=0.7132
+  Energy: OSCR=0.9620 FPR@95=0.7116 AUROC=0.6086
+  ODIN: OSCR=0.9592 FPR@95=0.6605 AUROC=0.6998
+  Mahalanobis: OSCR=0.9987 FPR@95=0.5230 AUROC=0.7313
+  OpenMax: OSCR=0.9629 FPR@95=0.6783 AUROC=0.7044
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0874 ms
+
+============================================================
+Running with SEED=238
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9959
+Balanced accuracy (macro recall): 0.9947
+Confusion matrix:
+ [[1138    0    0    1    0    1]
+ [   6  893    0    1    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   1    3    0    0    0  176]]
+              precision    recall  f1-score   support
+
+       blank     0.9939    0.9982    0.9961      1140
+       N_gan     0.9967    0.9922    0.9944       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     0.9970    1.0000    0.9985       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9778    0.9860       180
+
+    accuracy                         0.9959      3180
+   macro avg     0.9970    0.9947    0.9958      3180
+weighted avg     0.9959    0.9959    0.9959      3180
+
+  Softmax: OSCR=0.9791 FPR@95=0.6834 AUROC=0.6334
+  Energy: OSCR=0.9599 FPR@95=0.6902 AUROC=0.6142
+  ODIN: OSCR=0.9603 FPR@95=0.6971 AUROC=0.6134
+  Mahalanobis: OSCR=0.9977 FPR@95=0.5340 AUROC=0.7513
+  OpenMax: OSCR=0.9631 FPR@95=0.6341 AUROC=0.7032
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0356 ms
+
+============================================================
+Running with SEED=146
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9972
+Balanced accuracy (macro recall): 0.9969
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   5  895    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   2    0    0    0    0  178]]
+              precision    recall  f1-score   support
+
+       blank     0.9939    0.9982    0.9961      1140
+       N_gan     1.0000    0.9944    0.9972       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9889    0.9889    0.9889       180
+
+    accuracy                         0.9972      3180
+   macro avg     0.9971    0.9969    0.9970      3180
+weighted avg     0.9972    0.9972    0.9972      3180
+
+  Softmax: OSCR=0.9943 FPR@95=0.6403 AUROC=0.6478
+  Energy: OSCR=0.9938 FPR@95=0.7508 AUROC=0.7175
+  ODIN: OSCR=0.9932 FPR@95=0.6567 AUROC=0.6352
+  Mahalanobis: OSCR=0.9985 FPR@95=0.5408 AUROC=0.7476
+  OpenMax: OSCR=0.9334 FPR@95=0.6326 AUROC=0.6984
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0991 ms
+
+============================================================
+Running with SEED=93
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9972
+Balanced accuracy (macro recall): 0.9977
+Confusion matrix:
+ [[1138    0    0    0    0    2]
+ [   6  894    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    1    0    0    0  179]]
+              precision    recall  f1-score   support
+
+       blank     0.9948    0.9982    0.9965      1140
+       N_gan     0.9989    0.9933    0.9961       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9890    0.9944    0.9917       180
+
+    accuracy                         0.9972      3180
+   macro avg     0.9971    0.9977    0.9974      3180
+weighted avg     0.9972    0.9972    0.9972      3180
+
+  Softmax: OSCR=0.9616 FPR@95=0.7027 AUROC=0.5713
+  Energy: OSCR=0.9616 FPR@95=0.7906 AUROC=0.4850
+  ODIN: OSCR=0.9615 FPR@95=0.7155 AUROC=0.5568
+  Mahalanobis: OSCR=0.9990 FPR@95=0.5221 AUROC=0.8287
+  OpenMax: OSCR=0.9813 FPR@95=0.7045 AUROC=0.7250
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0358 ms
+
+============================================================
+Running with SEED=578
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9965
+Balanced accuracy (macro recall): 0.9965
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   7  893    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    1    0  659    0    0]
+ [   0    0    0    0  120    0]
+ [   0    2    0    0    0  178]]
+              precision    recall  f1-score   support
+
+       blank     0.9939    0.9991    0.9965      1140
+       N_gan     0.9967    0.9922    0.9944       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    0.9985    0.9992       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9944    0.9889    0.9916       180
+
+    accuracy                         0.9965      3180
+   macro avg     0.9975    0.9965    0.9970      3180
+weighted avg     0.9965    0.9965    0.9965      3180
+
+  Softmax: OSCR=0.9976 FPR@95=0.6584 AUROC=0.5781
+  Energy: OSCR=0.9620 FPR@95=0.7330 AUROC=0.4942
+  ODIN: OSCR=0.9629 FPR@95=0.7048 AUROC=0.5384
+  Mahalanobis: OSCR=0.9974 FPR@95=0.5483 AUROC=0.7496
+  OpenMax: OSCR=0.9791 FPR@95=0.6840 AUROC=0.6021
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0359 ms
+
+============================================================
+Running with SEED=925
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9972
+Balanced accuracy (macro recall): 0.9949
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   4  896    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    1    0    0  119    0]
+ [   0    3    0    0    0  177]]
+              precision    recall  f1-score   support
+
+       blank     0.9965    0.9991    0.9978      1140
+       N_gan     0.9956    0.9956    0.9956       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    0.9917    0.9958       120
+        JGTD     0.9944    0.9833    0.9888       180
+
+    accuracy                         0.9972      3180
+   macro avg     0.9977    0.9949    0.9963      3180
+weighted avg     0.9972    0.9972    0.9972      3180
+
+  Softmax: OSCR=0.9913 FPR@95=0.7268 AUROC=0.5921
+  Energy: OSCR=0.9749 FPR@95=0.8188 AUROC=0.4904
+  ODIN: OSCR=0.9759 FPR@95=0.7565 AUROC=0.5585
+  Mahalanobis: OSCR=0.9989 FPR@95=0.5738 AUROC=0.7224
+  OpenMax: OSCR=0.9576 FPR@95=0.7277 AUROC=0.6875
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0366 ms
+
+============================================================
+Running with SEED=473
+============================================================
+Train (known): 12720 samples, 6 classes
+Test  (independent): 6547 samples (incl. unknown)
+  Training Phys-only...
+  Training Teacher-only...
+  Training Stacking...
+  Training Stacking-narrow...
+  INT8 quantization failed: Didn't find engine for operation quantized::linear_prepack NoQEngine, falling back to FP32 on CPU
+  INT8 closed-set accuracy: 0.9987
+Balanced accuracy (macro recall): 0.9993
+Confusion matrix:
+ [[1139    0    0    0    0    1]
+ [   3  897    0    0    0    0]
+ [   0    0  180    0    0    0]
+ [   0    0    0  660    0    0]
+ [   0    0    0    0  120    0]
+ [   0    0    0    0    0  180]]
+              precision    recall  f1-score   support
+
+       blank     0.9974    0.9991    0.9982      1140
+       N_gan     1.0000    0.9967    0.9983       900
+   L_Gly_Leu     1.0000    1.0000    1.0000       180
+         GSH     1.0000    1.0000    1.0000       660
+       L_Gln     1.0000    1.0000    1.0000       120
+        JGTD     0.9945    1.0000    0.9972       180
+
+    accuracy                         0.9987      3180
+   macro avg     0.9986    0.9993    0.9990      3180
+weighted avg     0.9987    0.9987    0.9987      3180
+
+  Softmax: OSCR=0.9896 FPR@95=0.6638 AUROC=0.6124
+  Energy: OSCR=0.9625 FPR@95=0.7529 AUROC=0.5246
+  ODIN: OSCR=0.9630 FPR@95=0.6959 AUROC=0.5792
+  Mahalanobis: OSCR=0.9993 FPR@95=0.5307 AUROC=0.7420
+  OpenMax: OSCR=0.9844 FPR@95=0.6534 AUROC=0.6586
+
+===== SHAP Analysis (GSH vs JGTD) =====
+  Computing UMAP projection...
+
+===== GSH vs JGTD Enhanced Analysis =====
+
+===== Model Compression Metrics =====
+
+Model Compression Metrics:
+  XGBoost model size:   0.71 MB
+  XDPN student (fp32):  0.19 MB
+  XDPN student (int8):  0.05 MB
+  Compression ratio:    3.7x (fp32) / 14.8x (int8)
+
+  CPU single-sample latency: 0.0358 ms
+
+===== Multi-Seed Summary =====
+Closed-set Acc (Stacking FP32): 0.9972 ± 0.0007
+XGBoost-Phys: 0.9963 ± 0.0006
+Phys-only: 0.9156 ± 0.0052
+Teacher-only: 0.9971 ± 0.0009
+Stacking: 0.9971 ± 0.0005
+Stacking-narrow: 0.9971 ± 0.0005
+Softmax AUROC: 0.6149 ± 0.0435
+Softmax OSCR: 0.9775 ± 0.0140
+Softmax FPR@95: 0.6819 ± 0.0398
+Energy AUROC: 0.5766 ± 0.0732
+Energy OSCR: 0.9661 ± 0.0101
+Energy FPR@95: 0.7437 ± 0.0394
+ODIN AUROC: 0.5952 ± 0.0475
+ODIN OSCR: 0.9653 ± 0.0106
+ODIN FPR@95: 0.7015 ± 0.0407
+Mahalanobis AUROC: 0.7544 ± 0.0272
+Mahalanobis OSCR: 0.9987 ± 0.0006
+Mahalanobis FPR@95: 0.5376 ± 0.0170
+OpenMax AUROC: 0.6801 ± 0.0462
+OpenMax OSCR: 0.9641 ± 0.0194
+OpenMax FPR@95: 0.6787 ± 0.0416
+CPU single‑sample latency: 0.0569 ± 0.0257 ms
+
+===== INT8 Quantization Accuracy Test =====
+INT8 closed-set Acc: 0.9972 ± 0.0007
+FP32 closed-set Acc: 0.9972 ± 0.0007
+Paired t-test (INT8 vs FP32): t = nan, p = nan
+
+===== Ablation Paired Wilcoxon Tests =====
+XGBoost-Phys vs Stacking: statistic = 0.0000, p = 0.0020
+Phys-only vs Stacking: statistic = 0.0000, p = 0.0020
+Teacher-only vs Stacking: statistic = 11.0000, p = 0.6562
+
+===== Cross-seed SHAP Aggregation =====
+
+===== Reliability Diagram =====
+All results saved to /Users/fenglongli/Downloads/同步空间/AI4S/UCAS（一）/NanoPoreProject/NanoPore_Final

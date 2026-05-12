@@ -9,21 +9,18 @@ Fixed:
 - Cross-seed SHAP aggregation with mean/std and reliability curve
 """
 
-import json, os, warnings, copy, time, sys, re, gc
-from collections import Counter, defaultdict
+import json, os, warnings, copy, time, sys, re
+
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import DataLoader, TensorDataset
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score, f1_score,
                              roc_auc_score, roc_curve, silhouette_score,
                              confusion_matrix, classification_report)
 from sklearn.calibration import calibration_curve
-from sklearn.cluster import HDBSCAN
 from xgboost import XGBClassifier
 from scipy.spatial.distance import mahalanobis
 from scipy.special import logsumexp
@@ -35,8 +32,19 @@ import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import seaborn as sns
+
+# PyTorch
+try:
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+    from torch.utils.data import DataLoader, TensorDataset
+    import torch.nn.functional as F
+    TORCH_AVAILABLE = True
+except ImportError:
+    TORCH_AVAILABLE = False
+    print("⚠️ PyTorch not available")
 
 sns.set_style("whitegrid")
 sns.set_context("paper", font_scale=1.3)
@@ -47,13 +55,12 @@ matplotlib.rcParams['ps.fonttype'] = 42
 
 warnings.filterwarnings('ignore')
 
-sys.path.insert(0, '/root/shared-nvme/20260330')
-from AblationExperiment import set_seed, parse_feature_string
-
+sys.path.insert(0, 'NanoPore_Final')
+# ==========================================
 # ---------- Configuration ----------
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-DATA_DIR = '/root/shared-nvme/20260330'
-OUT_DIR = '/root/shared-nvme/20260330/final_analysis'
+DATA_DIR = 'NanoPore_Final/'
+OUT_DIR = 'NanoPore_Final/'
 np.random.seed(2026)
 SEEDS = np.random.choice(range(1, 1001), size=10, replace=False).tolist()
 PHYSICS_COLS = ['valley_depth', 'fwhm', 'peak_to_valley_ratio', 'snr',
@@ -66,6 +73,72 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # ============================================================
 # Utility Functions
 # ============================================================
+def set_seed(seed):
+    import random as _random
+    _random.seed(seed)
+    np.random.seed(seed)
+    if TORCH_AVAILABLE:
+        torch.manual_seed(seed)
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+def parse_feature_string(feature_str):
+    features = {}
+    try:
+        if "分类特征:" in feature_str and "核心形态:" in feature_str:
+            feature_str = feature_str[feature_str.find("核心形态:"):]
+        if "核心形态:" not in feature_str:
+            return None
+        core_part = feature_str.split("核心形态:")[1].split("|")[0].strip()
+        core_items = core_part.split("；")
+        core_dict = {}
+        for item in core_items:
+            if ":" not in item: continue
+            k, v = item.split(":", 1)
+            core_dict[k.strip()] = v.strip()
+        features['valley_depth'] = float(core_dict.get('谷深(pA)', '0'))
+        features['fwhm']          = float(core_dict.get('半高宽(μs)', '0'))
+        features['peak_to_valley_ratio'] = float(core_dict.get('峰谷比', '1.0'))
+
+        if "| 动力学:" in feature_str:
+            dyn_part = feature_str.split("| 动力学:")[1].split("|")[0].strip()
+            dyn_items = dyn_part.split("；")
+            for item in dyn_items:
+                if ":" not in item: continue
+                k, v = item.split(":", 1)
+                k = k.strip()
+                if '上升斜率' in k: features['rise_slope'] = float(v)
+        else:
+            features['rise_slope'] = 0.0
+
+        if "| 信号质量:" in feature_str:
+            sq_part = feature_str.split("| 信号质量:")[1].split("|")[0].strip()
+            if "信噪比:" in sq_part:
+                features['snr'] = float(sq_part.split("信噪比:")[1].strip())
+            else:
+                features['snr'] = 0.0
+        else:
+            features['snr'] = 0.0
+
+        if "| 高级特征:" in feature_str:
+            adv_part = feature_str.split("| 高级特征:")[1].strip()
+            adv_items = adv_part.split("；")
+            for item in adv_items:
+                if ":" not in item: continue
+                k, v = item.split(":", 1)
+                k = k.strip()
+                if '斜率不对称性' in k: features['slope_asymmetry'] = float(v)
+                elif '面积效率' in k: features['area_efficiency'] = float(v)
+        else:
+            features['slope_asymmetry'] = 0.0
+            features['area_efficiency'] = 0.0
+
+        return features
+    except:
+        return None
+
 def parse_voltage_from_input(input_str):
     if not isinstance(input_str, str): return None
     patterns = [
@@ -78,7 +151,6 @@ def parse_voltage_from_input(input_str):
         m = re.search(pat, input_str, re.IGNORECASE)
         if m: return float(m.group(1))
     return None
-
 
 def extract_recording_id(input_str, item_index=None):
     if isinstance(input_str, str):
@@ -215,6 +287,19 @@ class XDPN_stacking(nn.Module):
         logits = self.clf(z)
         return (logits, z) if ret_lat else logits
 
+class XDPN_stacking_narrow(nn.Module):
+    def __init__(self, inp, n_cls, drop=0.2):
+        super().__init__()
+        self.enc = nn.Sequential(
+            nn.Linear(inp, 128), nn.BatchNorm1d(128), nn.GELU(), nn.Dropout(drop),
+            nn.Linear(128, 64), nn.BatchNorm1d(64), nn.GELU(), nn.Dropout(drop * 0.5),
+            nn.Linear(64, 32), nn.GELU())
+        self.clf = nn.Linear(32, n_cls)
+
+    def forward(self, x, ret_lat=False):
+        z = self.enc(x)
+        logits = self.clf(z)
+        return (logits, z) if ret_lat else logits
 
 # ============================================================
 # Training
@@ -715,6 +800,25 @@ def run_ablation(X_train, y_train, X_val, y_val, X_test_known, y_test_known, X_t
     acc_stack = accuracy_score(y_test_known, pred_stack)
     results['Stacking'] = {'acc': safe_float(acc_stack)}
 
+    # Stacking-narrow (14->128->64->32->6)
+    print("  Training Stacking-narrow...")
+    model_stack_narrow = XDPN_stacking_narrow(8 + n_known, n_known)
+    tr_ds_narrow = TensorDataset(torch.FloatTensor(X_tr_stack), torch.LongTensor(y_train))
+    va_ds_narrow = TensorDataset(torch.FloatTensor(X_va_stack), torch.LongTensor(y_val))
+    model_stack_narrow = train_model(
+        model_stack_narrow,
+        DataLoader(tr_ds_narrow, 128, True),
+        DataLoader(va_ds_narrow, 128, False),
+        epochs=300, lr=1e-3
+    )
+    model_stack_narrow.eval()
+    with torch.no_grad():
+        logits_narrow = model_stack_narrow(torch.FloatTensor(X_te_stack).to(DEVICE))
+        pred_stack_narrow = logits_narrow.argmax(1).cpu().numpy()
+    acc_stack_narrow = accuracy_score(y_test_known, pred_stack_narrow)
+    results['Stacking-narrow'] = {'acc': safe_float(acc_stack_narrow)}
+    del model_stack_narrow
+
     del model_phys, model_teach, model_stack
     torch.cuda.empty_cache()
     return results
@@ -898,7 +1002,7 @@ def main():
     print("\n===== Multi-Seed Summary =====")
     print(f"Closed-set Acc (Stacking FP32): {np.mean(accs):.4f} ± {np.std(accs):.4f}")
 
-    for model_type in ['XGBoost-Phys', 'Phys-only', 'Teacher-only', 'Stacking']:
+    for model_type in ['XGBoost-Phys', 'Phys-only', 'Teacher-only', 'Stacking', 'Stacking-narrow']:
         vals = [all_results[s]['ablation'][model_type]['acc'] for s in SEEDS]
         print(f"{model_type}: {np.mean(vals):.4f} ± {np.std(vals):.4f}")
 
@@ -1014,7 +1118,7 @@ def main():
             'teacher_vs_stacking_p': ttest_rel(teacher_vals, stack_vals)[1]
         }
     }
-    for model_type in ['XGBoost-Phys', 'Phys-only', 'Teacher-only', 'Stacking']:
+    for model_type in ['XGBoost-Phys', 'Phys-only', 'Teacher-only', 'Stacking', 'Stacking-narrow']:
         vals = [all_results[s]['ablation'][model_type]['acc'] for s in SEEDS]
         summary['ablation'][model_type] = [np.mean(vals), np.std(vals)]
     for method in ['Softmax', 'Energy', 'ODIN', 'Mahalanobis', 'OpenMax']:
