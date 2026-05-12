@@ -197,4 +197,4 @@ if __name__ == "__main__":
     # abf_to_csv("demo/8 uM GSH 700 mV 40 nm 1mM KCl_258s-318s.abf", "demo/demo.csv")
 
     # Example 2: Batch convert all files in folder to another folder
-    abf_to_csv("data/merged_ABF", "data/merged_ABF", recursive=False)
+    abf_to_csv("data/mergedABF", "data/mergedABF", recursive=False)

@@ -9,6 +9,71 @@ import re
 from collections import defaultdict
 
 
+# =============================================================================
+# 分子名映射（将含实验条件的文件名映射到干净分子标签）
+# 匹配优先级：糖类 > 血管紧张素 > 已知分子
+# =============================================================================
+MOLECULE_MAP = [
+    (r'(banru\s*tang|半乳糖)', 'unknown'),
+    (r'(ru\s*tang|乳糖)', 'unknown'),
+    (r'(maiya\s*tang|麦芽糖)', 'unknown'),
+    (r'(alabo\s*tang|阿拉伯糖)', 'unknown'),
+    (r'(aluotong\s*tang|阿洛酮糖)', 'unknown'),
+    (r'(zhe\s*tang|蔗糖)', 'unknown'),
+    (r'(PUTAO\s*tang|putao\s*tang|葡[萄桃]糖)', 'unknown'),
+    (r'(he\s*tang|He\s*tang|核糖)', 'unknown'),
+    (r'(D\s*mutang|D-?\s*mu\s*tang|木糖)', 'unknown'),
+    (r'(xueguanjinzhangsu|血管紧张素)', 'unknown'),
+    (r'GSH|谷胱甘肽', 'GSH'),
+    (r'N\s*gan\s*L\s*lao', 'N_gan'),
+    (r'LEU\s*ALA|Leu\s*ala|LeuAla|亮[-\s]*丙', 'LEU_ALA'),
+    (r'甘[-\s]*白[-\s]*二肽|Gly[-\s]*Leu', 'L_Gly_Leu'),
+    (r'bing\s*gu\s*er\s*tai|BING\s*GU\s*ERTAI|bingguertai|丙谷[二肽]', 'Bing_gu_er_tai'),
+    (r'jing\s*gan\s*tian\s*dong|精苷天冬', 'Jing_gan_tian_dong'),
+    (r'gu\s*an\s*xian\s*an|谷氨酰胺', 'L_Gln'),
+    (r'kongbai|空白', 'blank'),
+]
+
+
+def map_to_clean_label(filename):
+    """将含实验条件的文件名映射到干净分子标签"""
+    for pattern, label in MOLECULE_MAP:
+        if re.search(pattern, filename, re.IGNORECASE):
+            return label
+    return 'unknown'
+
+
+def extract_experimental_conditions(filename):
+    """从文件名提取电压(mV)、浓度、孔径(nm)"""
+    voltage = None
+    vm = re.search(r'(\d+)\s*MV', filename, re.IGNORECASE)
+    if vm:
+        voltage = int(vm.group(1))
+    pore = None
+    pm = re.search(r'(\d+)\s*NM', filename, re.IGNORECASE)
+    if pm:
+        pore = int(pm.group(1))
+    conc = None
+    cm = re.search(r'(\d+)\s*(UM|MM|NM)', filename, re.IGNORECASE)
+    if cm:
+        conc = f"{cm.group(1)} {cm.group(2).lower()}"
+    return voltage, conc, pore
+
+
+def format_conditions_string(voltage, conc, pore):
+    """格式化实验条件为文本字符串"""
+    parts = []
+    if voltage is not None:
+        parts.append(f"{voltage}mV")
+    if conc is not None:
+        parts.append(conc)
+    if pore is not None:
+        parts.append(f"{pore}nm")
+    if voltage is not None:
+        parts.append(f"电压(mV): {voltage}")
+    return ', '.join(parts) if parts else ''
+
+
 def clean_string(s):
     if s is None:
         return ""
@@ -25,6 +90,7 @@ def extract_category_from_filename(filename):
     if name.endswith('.csv'):
         name = name[:-4]
     name = clean_string(name)
+    name = re.sub(r'_\d+\(\d+\)$', '', name)
     name = re.sub(r'_\d+$', '', name)
     name = re.sub(r'-\d+$', '', name)
     name = re.sub(r'\s+\d+$', '', name)
@@ -130,7 +196,7 @@ def get_instruction():
     return "你是一个电化学信号分类专家。请基于以下特征直接输出对应的物质类别，不要解释或添加其他内容。"
 
 
-def format_feature_string(input_features, feature_set='all'):
+def format_feature_string(input_features, feature_set='all', conditions_str=None):
     """
     将特征字典格式化为字符串，根据 feature_set 选择特征子集。
     已永久移除 relative_intensity 和 dynamic_range 两个冗余特征。
@@ -157,10 +223,12 @@ def format_feature_string(input_features, feature_set='all'):
     normalized_valley = valley_depth / extreme_value if extreme_value != 0 else -0.85
 
     # 基础字段（分类信息始终保留）
-    base_part = f"分类特征: 类别: {event_class}；特征类型: {feature_type}"
-
     # 根据 feature_set 构建核心形态、动力学、信号质量、高级特征部分
-    parts = [base_part]
+    parts = []
+    if conditions_str:
+        parts.append(f"实验条件: {conditions_str}")
+    base_part = f"分类特征: 类别: {event_class}；特征类型: {feature_type}"
+    parts.append(base_part)
 
     # 静态形态特征（核心形态部分）
     static_morph = []
@@ -296,15 +364,20 @@ def process_csv_to_json(csv_folder_path, output_folder_path, output_filename=Non
     category_mapping = {}
     for i, csv_file in enumerate(csv_files):
         filename = os.path.basename(csv_file)
-        category_mapping[filename] = extract_category_from_filename(filename)
+        cleaned_name = extract_category_from_filename(filename)
+        category_mapping[filename] = map_to_clean_label(cleaned_name)
         print(f"  {i + 1}. {filename} -> '{category_mapping[filename]}'")
 
     all_json_data = []
     for csv_file in csv_files:
         filename = os.path.basename(csv_file)
-        category_from_filename = extract_category_from_filename(filename)
+        cleaned_name = extract_category_from_filename(filename)
+        clean_label = map_to_clean_label(cleaned_name)
+        voltage, conc, pore = extract_experimental_conditions(cleaned_name)
+        conditions_str = format_conditions_string(voltage, conc, pore)
         print(f"\n处理文件: {filename}")
-        print(f"  使用类别: '{category_from_filename}'")
+        print(f"  使用类别: '{clean_label}'（原文件名: {cleaned_name}）")
+        print(f"  实验条件: {conditions_str if conditions_str else '未识别'}")
         try:
             encodings = ['utf-8-sig', 'utf-8', 'gbk', 'latin-1']
             file_data_count = 0
@@ -329,11 +402,11 @@ def process_csv_to_json(csv_folder_path, output_folder_path, output_filename=Non
                             input_features = normalize_slope_values(input_features)
                             input_features = normalize_time_values(input_features)
                             extracted_features = extract_features_with_fallback(input_features)
-                            feature_string = format_feature_string(extracted_features, feature_set=feature_set)
+                            feature_string = format_feature_string(extracted_features, feature_set=feature_set, conditions_str=conditions_str)
                             json_data = {
                                 "instruction": get_instruction(),
                                 "input": feature_string,
-                                "output": category_from_filename
+                                "output": clean_label
                             }
                             all_json_data.append(json_data)
                             file_data_count += 1
@@ -391,9 +464,13 @@ def process_single_csv_file(csv_file_path, output_json_path, use_filename_as_cla
     output_dir = os.path.dirname(output_json_path)
     os.makedirs(output_dir, exist_ok=True)
     filename = os.path.basename(csv_file_path)
-    category_from_filename = extract_category_from_filename(filename)
+    cleaned_name = extract_category_from_filename(filename)
+    clean_label = map_to_clean_label(cleaned_name)
+    voltage, conc, pore = extract_experimental_conditions(cleaned_name)
+    conditions_str = format_conditions_string(voltage, conc, pore)
     print(f"处理文件: {filename}")
-    print(f"使用类别: '{category_from_filename}'")
+    print(f"使用类别: '{clean_label}'（原文件名: {cleaned_name}）")
+    print(f"实验条件: {conditions_str if conditions_str else '未识别'}")
 
     all_json_data = []
     try:
@@ -420,11 +497,11 @@ def process_single_csv_file(csv_file_path, output_json_path, use_filename_as_cla
                         input_features = normalize_slope_values(input_features)
                         input_features = normalize_time_values(input_features)
                         extracted_features = extract_features_with_fallback(input_features)
-                        feature_string = format_feature_string(extracted_features, feature_set=feature_set)
+                        feature_string = format_feature_string(extracted_features, feature_set=feature_set, conditions_str=conditions_str)
                         json_data = {
                             "instruction": get_instruction(),
                             "input": feature_string,
-                            "output": category_from_filename
+                            "output": clean_label
                         }
                         all_json_data.append(json_data)
                         file_data_count += 1
@@ -488,8 +565,8 @@ def show_statistics(json_data):
 
 
 if __name__ == "__main__":
-    csv_folder = "data/mergedCSV"
-    output_folder = "data/mergedCSV"
+    csv_folder = "data/mergedABF/mergedCSV"
+    output_folder = "data/mergedABF/CSV_Train"
 
     # 示例1：输出全部剩余特征（已剔除 redundant 特征）
     result_all = process_csv_to_json(

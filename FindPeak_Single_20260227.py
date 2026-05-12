@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import re
+import gc  # 新增：用于内存回收
 from scipy.signal import medfilt, savgol_filter
 import warnings
 
@@ -29,7 +30,7 @@ def evaluate_detection_quality(features, baseline_std):
         dict: 包含平均信噪比、深度变异系数、有效事件数和信噪比标准差的质量指标。
     """
     if not features:
-        return {'avg_snr': 0, 'depth_variation': 0, 'valid_event_count': 0}
+        return {'avg_snr': 0, 'depth_variation': 0, 'valid_event_count': 0, 'snr_std': 0}
 
     # 提取所有事件的有效信噪比（大于0）
     snr_values = [f['signal_to_noise'] for f in features if f['signal_to_noise'] > 0]
@@ -37,7 +38,7 @@ def evaluate_detection_quality(features, baseline_std):
 
     avg_snr = np.mean(snr_values) if snr_values else 0
     # 深度变异系数：深度的标准差除以基线标准差，反映深度的一致性
-    depth_consistency = np.std(depth_values) / baseline_std if depth_values else 0
+    depth_consistency = np.std(depth_values) / baseline_std if baseline_std and depth_values else 0
 
     return {
         'avg_snr': avg_snr,
@@ -86,6 +87,19 @@ def calculate_baseline_mode(signal, bins=1000):
     return mode_value
 
 
+def remove_outliers_mad(y_data, threshold=3.5):
+    """
+    【修改1】基于中位数绝对偏差 (MAD) 的稳健离群值剔除，仅去除极端的毛刺。
+    不会误删幅度较大的真实事件。
+    """
+    median = np.median(y_data)
+    mad = np.median(np.abs(y_data - median))
+    if mad == 0:
+        return np.ones_like(y_data, dtype=bool)
+    modified_zscore = 0.6745 * (y_data - median) / mad
+    return np.abs(modified_zscore) <= threshold
+
+
 def calculate_comprehensive_snr(y_data, peak_idx, left_bound, right_bound, noise_window=10):
     """
     计算综合信噪比(SNR)。
@@ -122,7 +136,7 @@ def calculate_comprehensive_snr(y_data, peak_idx, left_bound, right_bound, noise
     if noise_std == 0:
         return 0
 
-    # 信号深度：事件区间内的中位数减去谷值点的值（取中位数可减少极端值影响）
+    # 信号深度：事件区间内的中位数减去谷值点的值（取中位数可减少极端值影响）【原始方法，保持不变】
     signal_depth = np.median(y_data[left_bound:right_bound]) - y_data[peak_idx]
     return signal_depth / noise_std
 
@@ -200,7 +214,7 @@ def get_processing_params():
         'noise_window': 8,  # 噪声窗口（用于SNR计算）
         'savgol_window': 9,  # Savgol滤波器窗口长度
         'kernel_size': 3,  # 中值滤波器核大小
-        'outlier_sigma': 4.0,  # 异常值去除的sigma倍数
+        'outlier_sigma': 4.0,  # 异常值去除的sigma倍数（仅用于MAD方法）
         # 持续时间范围及最小间隔将在主函数中覆盖使用
         'min_width': 3,
         'max_width': 20,
@@ -230,6 +244,7 @@ def create_connected_peaks_image(features, x_data, y_data, baseline_value,
         str: 实际保存的图片路径。
     """
     if not features:
+        print("无事件，跳过连接峰图绘制。")
         return
 
     print(f"\n开始创建连接峰事件图片...")
@@ -243,29 +258,6 @@ def create_connected_peaks_image(features, x_data, y_data, baseline_value,
 
     all_x_segments = []
     all_y_segments = []
-
-    # 绘制基线（横跨所有事件的最小-最大范围）—— 此处 all_x_segments 为空，不会绘制（保留原逻辑）
-    if len(all_x_segments) > 0:
-        min_x, max_x = min(all_x_segments), max(all_x_segments)
-        ax.plot([min_x, max_x], [baseline_value, baseline_value],
-                linewidth=0.6, alpha=0.8, color='#D55E00',
-                linestyle='--', label='Baseline', zorder=1)
-
-    # 自动设置坐标轴范围（如果未提供）—— 同样不会生效（保留原逻辑）
-    if xlim is None and len(all_x_segments) > 0:
-        x_margin = (max(all_x_segments) - min(all_x_segments)) * 0.05
-        xlim = [min(all_x_segments) - x_margin, max(all_x_segments) + x_margin]
-    if ylim is None and len(all_y_segments) > 0:
-        y_min, y_max = min(all_y_segments), max(all_y_segments)
-        y_lim_min = min(y_min, baseline_value)
-        y_lim_max = max(y_max, baseline_value)
-        y_margin = (y_lim_max - y_lim_min) * 0.1
-        ylim = [y_lim_min - y_margin, y_lim_max + y_margin]
-
-    if xlim:
-        ax.set_xlim(xlim)
-    if ylim:
-        ax.set_ylim(ylim)
 
     # 遍历每个事件，绘制曲线和谷值点
     for i, feature in enumerate(sorted_features):
@@ -295,6 +287,29 @@ def create_connected_peaks_image(features, x_data, y_data, baseline_value,
                        color=event_color, s=20, marker=event_marker,
                        edgecolors='#000000', linewidth=0.5, zorder=3)
 
+    # 【修改2】将基线绘制和坐标自动范围移到数据收集完成之后
+    if all_x_segments:
+        min_x, max_x = min(all_x_segments), max(all_x_segments)
+        ax.plot([min_x, max_x], [baseline_value, baseline_value],
+                linewidth=0.6, alpha=0.8, color='#D55E00',
+                linestyle='--', label='Baseline', zorder=1)
+
+        # 自动设置坐标轴范围（如果未提供）
+        if xlim is None:
+            x_margin = (max_x - min_x) * 0.05
+            xlim = [min_x - x_margin, max_x + x_margin]
+        if ylim is None and all_y_segments:
+            y_min, y_max = min(all_y_segments), max(all_y_segments)
+            y_lim_min = min(y_min, baseline_value)
+            y_lim_max = max(y_max, baseline_value)
+            y_margin = (y_lim_max - y_lim_min) * 0.1
+            ylim = [y_lim_min - y_margin, y_lim_max + y_margin]
+
+    if xlim:
+        ax.set_xlim(xlim)
+    if ylim:
+        ax.set_ylim(ylim)
+
     # 美化图像
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
@@ -309,6 +324,7 @@ def create_connected_peaks_image(features, x_data, y_data, baseline_value,
     ax.grid(True, linestyle='--', alpha=0.3, linewidth=0.5)
     plt.tight_layout()
 
+    connected_image = None  # 初始化，避免未定义
     if output_image:
         output_dir = os.path.dirname(output_image)
         if output_dir and not os.path.exists(output_dir):
@@ -399,7 +415,7 @@ def auto_detect_significant_feature(
         sampling_rate=1e6,
         enable_filtering=True,
         savgol_polyorder=3,
-        enable_outlier_removal=True,
+        enable_outlier_removal=False,  # 【修改1】默认关闭
         create_connected_peaks=True
 ):
     """
@@ -410,7 +426,7 @@ def auto_detect_significant_feature(
     voltage_mv = parse_voltage_from_filename(os.path.basename(csv_file_path))
     proc_params = get_processing_params()
 
-    # MODIFIED: 最大持续时间从20点改为200点（对应2000 μs）
+    # 最大持续时间从20点改为200点（对应2000 μs）  # 注释修正：200点对应200 μs @ 1MHz
     LIMIT_MAX_WIDTH = 200
     LIMIT_MIN_WIDTH = 3
     LIMIT_MIN_DISTANCE = 10
@@ -464,9 +480,11 @@ def auto_detect_significant_feature(
             header=0
         ).dropna(subset=[x_col, y_col])
 
+        # 【修改1】改用MAD稳健离群值剔除，默认关闭
         if enable_outlier_removal and not df.empty:
-            y_mean, y_std = df[y_col].mean(), df[y_col].std()
-            df = df[np.abs(df[y_col] - y_mean) <= proc_params['outlier_sigma'] * y_std]
+            mask = remove_outliers_mad(df[y_col].values, threshold=proc_params['outlier_sigma'])
+            df = df[mask]
+            print(f"MAD离群值剔除: 保留 {mask.sum()}/{len(mask)} 个点")
 
         if df.empty:
             return None
@@ -529,7 +547,7 @@ def auto_detect_significant_feature(
             peak_idx = start_idx + local_min_idx
             valley_depth = baseline_mode - y_data[peak_idx]
 
-            # 最终修正：排除 |谷深| <= 1.5 * |基线众数| 的事件
+            # 最终修正：排除 |谷深| <= 1.5 * |基线众数| 的事件 【保持不变】
             if abs(valley_depth) <= 1.5 * abs(baseline_mode):
                 excluded_count_depth += 1
                 continue
@@ -589,8 +607,7 @@ def auto_detect_significant_feature(
             print("未检测到符合条件的事件")
             return None
 
-        # --- MODIFICATION START ---
-        # 恢复数据合理性检查，但只打印信息，不跳过绘图
+        # --- 数据合理性检查（原始代码保留）---
         sum_valuePeak = 0
         total_points = 0
         for f in all_features:
@@ -602,7 +619,7 @@ def auto_detect_significant_feature(
         if abs(avg_sum) - abs(baseline_mode) > 200:
             print(f"选定部分数据不合理：avg_sum = {avg_sum:.2f}, baseline_mode = {baseline_mode:.2f}, "
                   f"abs(avg_sum) - abs(baseline_mode) = {abs(avg_sum) - abs(baseline_mode):.2f} > 200")
-        # --- MODIFICATION END ---
+        # --- 合理性检查结束 ---
 
         quality_metrics = evaluate_detection_quality(all_features, baseline_std)
 
@@ -694,12 +711,7 @@ def auto_detect_significant_feature(
 def batch_process_folder(input_folder, output_folder, **kwargs):
     """
     批量处理指定文件夹下的所有 CSV 文件。
-    处理结果（图片和 CSV）将保存到 output_folder 中，文件名与原始文件同名（扩展名可能不同）。
-
-    参数:
-        input_folder (str): 包含 CSV 文件的输入文件夹路径。
-        output_folder (str): 保存结果的输出文件夹路径。
-        **kwargs: 传递给 auto_detect_significant_feature 的其他参数（如 start_row, max_peak_count 等）。
+    每处理3个文件后主动清理内存，避免卡死。
     """
     # 确保输出文件夹存在
     if not os.path.exists(output_folder):
@@ -714,14 +726,14 @@ def batch_process_folder(input_folder, output_folder, **kwargs):
 
     print(f"找到 {len(csv_files)} 个 CSV 文件，开始批量处理...")
 
-    for filename in csv_files:
+    for idx, filename in enumerate(csv_files, 1):
         input_path = os.path.join(input_folder, filename)
         # 构造输出文件路径：使用原始文件名（不含扩展名）作为基础名
         base_name = os.path.splitext(filename)[0]
         output_image = os.path.join(output_folder, base_name + '.png')      # 全局图基础名
         output_csv = os.path.join(output_folder, base_name + '.csv')        # 特征 CSV 文件
 
-        print(f"\n===== 正在处理: {filename} =====")
+        print(f"\n===== 正在处理 ({idx}/{len(csv_files)}): {filename} =====")
         try:
             result = auto_detect_significant_feature(
                 csv_file_path=input_path,
@@ -734,7 +746,12 @@ def batch_process_folder(input_folder, output_folder, **kwargs):
         except Exception as e:
             print(f"处理 {filename} 时发生异常: {e}")
             # 继续处理下一个文件
-            continue
+        finally:
+            # 【新增功能】每3个文件（或最后一个）清理内存
+            if idx % 3 == 0 or idx == len(csv_files):
+                gc.collect()
+                plt.close('all')
+                print(f"--- 已处理 {idx} 个文件，内存已清理 ---")
 
     print("\n===== 批量处理完成 =====")
 
@@ -756,16 +773,16 @@ if __name__ == "__main__":
     """
 
     # ==================== 批量处理示例（保留灵活性）====================
-    # 如需批量处理文件夹，取消下面代码的注释并按需修改路径(不建议，笔记本电脑有时候会带不动)
+    # 如需批量处理文件夹，取消下面代码的注释并按需修改路径
 
-    input_folder = "data/merged_ABF"          # 输入文件夹路径
-    output_folder = "data/processed_results"  # 输出文件夹路径
+    input_folder = "data/mergedABF"  # 输入文件夹路径
+    output_folder = "data/mergedABF/mergedCSV"  # 输出文件夹路径
     batch_process_folder(
         input_folder=input_folder,
         output_folder=output_folder,
         start_row=0,
         end_row=None,
         max_peak_count=300,
-        sampling_rate=1e6,
+        sampling_rate=1e5,
         create_connected_peaks=True
     )
